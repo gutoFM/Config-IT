@@ -1,0 +1,13 @@
+{
+  "name": "configit",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "bun --filter @configit/desktop tauri dev",
+    "build": "bun run build:server && bun --filter @configit/desktop tauri build",
+    "build:server": "bun scripts/build-server.ts",
+    "test": "bun --filter @configit/server test",
+    "typecheck": "bun --filter '*' typecheck"
+  }
+}

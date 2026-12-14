@@ -1,0 +1,131 @@
+{
+  "name": "configit-tomada",
+  "grid": 24,
+  "live": 20,
+  "paint": "stroke",
+  "prefix": "tm",
+  "stroke": {
+    "width": 1.75,
+    "linecap": "round",
+    "linejoin": "round"
+  },
+  "radius": {
+    "outer": 2.5,
+    "inner": 1
+  },
+  "tones": {
+    "line": {
+      "fallbackOpacity": 1
+    }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "line": {
+          "hex": "#5f5f66",
+          "token": "--muted"
+        }
+      },
+      "hover": {
+        "line": {
+          "hex": "#141416",
+          "token": "--ink"
+        }
+      },
+      "active": {
+        "line": {
+          "hex": "#7a6540",
+          "token": "--accent-text"
+        }
+      },
+      "disabled": {
+        "line": "#b4b4ba"
+      }
+    },
+    "dark": {
+      "default": {
+        "line": {
+          "hex": "#9a9aa1",
+          "token": "--muted"
+        }
+      },
+      "hover": {
+        "line": {
+          "hex": "#ededef",
+          "token": "--ink"
+        }
+      },
+      "active": {
+        "line": {
+          "hex": "#e6dcc4",
+          "token": "--accent-text"
+        }
+      },
+      "disabled": {
+        "line": "#4a4a50"
+      }
+    }
+  },
+  "sizes": [
+    16,
+    20,
+    24
+  ],
+  "darkMode": "class",
+  "darkSelector": [
+    ".dark"
+  ],
+  "rendering": "geometricPrecision",
+  "primaryCheck": true,
+  "context": {
+    "font": "'IBM Plex Sans', system-ui, sans-serif",
+    "radius": 6,
+    "brand": "#7a6540",
+    "onBrand": "#ffffff",
+    "surface": "#ffffff",
+    "sidebar": "#f7f7f8",
+    "text": "#141416",
+    "border": "#e4e4e7",
+    "surfaceDark": "#0b0b0c",
+    "sidebarDark": "#131315",
+    "textDark": "#ededef",
+    "borderDark": "#232326"
+  },
+  "rationale": [
+    {
+      "decision": "contorno geométrico, 1,75",
+      "because": "família conservadora para tela densa; 1,75 casa com o peso 400 a 500 da IBM Plex Sans",
+      "source": "tokens.css:12"
+    },
+    {
+      "decision": "raio 2,5 nos retângulos, 1 nos detalhes",
+      "because": "proporção do controle de 6 px em 24, sem virar pílula",
+      "source": "tokens.css:11"
+    },
+    {
+      "decision": "assinatura própria: os três furos da tomada brasileira e o interruptor",
+      "because": "os furos aparecem onde há um 'ponto de encaixe' (tomada, olho da chave) e configurações é um interruptor; é o que torna a família do ConfigIT e não genérica",
+      "source": "02-marca.html, símbolo"
+    },
+    {
+      "decision": "cor padrão no cinza de apoio, hover na tinta, ativo no creme",
+      "because": "ícone leva a cor do papel do texto (unslop, linha 98); o creme é o único calor da marca e marca o item ativo, como a fita crepe",
+      "source": "tokens.css:7-9, 17-21"
+    },
+    {
+      "decision": "ativo no claro em #7a6540",
+      "because": "o creme puro mede 1,36:1 no branco; o tom escuro do mesmo matiz mede 5,58:1",
+      "source": "tokens.css:9"
+    },
+    {
+      "decision": "um tom só, sem duotone",
+      "because": "paleta neutra e sóbria; cor só com significado (preferências do ConfigIT)",
+      "source": "Documentações/Design/Projetos/ConfigIT.md"
+    },
+    {
+      "decision": "tema escuro por classe .dark",
+      "because": "o app usa escuro como padrão, claro opcional",
+      "source": "tokens.css:15"
+    }
+  ]
+}

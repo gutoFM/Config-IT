@@ -1,0 +1,42 @@
+export interface Agent {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  createdAt: number;
+  lastUsedAt: number | null;
+  revokedAt: number | null;
+}
+
+export interface ActivityEntry {
+  id: number;
+  agentId: string;
+  agentName: string;
+  tool: string;
+  ok: boolean;
+  durationMs: number;
+  createdAt: number;
+}
+
+export interface ServerInfo {
+  url: string;
+  adminToken: string;
+}
+
+/** Chamadas de um agente numa hora cheia (hourStart em ms). */
+export interface HourBucket {
+  agentId: string;
+  hourStart: number;
+  calls: number;
+  errors: number;
+}
+
+export interface ToolCount {
+  agentId: string;
+  tool: string;
+  calls: number;
+}
+
+export interface ActivitySummary {
+  hours: HourBucket[];
+  tools: ToolCount[];
+}

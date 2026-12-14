@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Identidade do ConfigIT (direção C, fita crepe). Fonte: Documentações/Design/Projetos/ConfigIT.md */
+@theme {
+  --color-bg: #0b0b0c;
+  --color-surface: #131315;
+  --color-surface-2: #1a1a1d;
+  --color-surface-3: #232327;
+  --color-line: rgb(237 237 239 / 0.08);
+  --color-line-2: rgb(237 237 239 / 0.14);
+  --color-ink: #ededef; /* 15,87:1 sobre surface */
+  --color-muted: #9a9aa1; /* 6,64:1 sobre surface */
+  --color-faint: #6e6e75; /* 3,67:1: só decoração e texto secundário grande, nunca texto essencial */
+  --color-accent: #e6dcc4; /* fita crepe: único calor da marca */
+  --color-plug: #26262b; /* face do plugue */
+  --color-wire: #3a3a40; /* cabo, fio e barras de volume */
+  --color-ok: #6fbf8e;
+  --color-danger: #e5736b;
+  --radius-card: 14px;
+  --radius-control: 6px; /* 14 do cartão menos 8 de padding */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Altura da área de arrasto no topo: no Mac abriga os botões da janela; nos outros sistemas a barra é nativa. */
+:root {
+  --titlebar-h: 18px;
+}
+:root[data-platform="mac"] {
+  --titlebar-h: 44px;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+input,
+code,
+pre {
+  user-select: text;
+}
+
+/* Anel de foco para teclado: 2 px na tinta, 2 px de afastamento */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}

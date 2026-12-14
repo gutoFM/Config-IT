@@ -1,0 +1,226 @@
+{
+  "name": "@configit/icons",
+  "style": "configit-tomada",
+  "framework": "react",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "agentes",
+      "label": "Agentes",
+      "group": "Navegação",
+      "tags": [
+        "plugue",
+        "agente",
+        "chave"
+      ],
+      "component": "AgentesIcon"
+    },
+    {
+      "name": "conectores",
+      "label": "Conectores",
+      "group": "Navegação",
+      "tags": [
+        "tomada",
+        "integracao",
+        "mcp"
+      ],
+      "component": "ConectoresIcon"
+    },
+    {
+      "name": "memoria",
+      "label": "Memória",
+      "group": "Navegação",
+      "tags": [
+        "caderno",
+        "notas",
+        "contexto"
+      ],
+      "component": "MemoriaIcon"
+    },
+    {
+      "name": "atividade",
+      "label": "Atividade",
+      "group": "Navegação",
+      "tags": [
+        "pulso",
+        "log",
+        "chamadas"
+      ],
+      "component": "AtividadeIcon"
+    },
+    {
+      "name": "chave",
+      "label": "Chave",
+      "group": "Ações",
+      "tags": [
+        "api",
+        "token",
+        "acesso"
+      ],
+      "component": "ChaveIcon"
+    },
+    {
+      "name": "skills",
+      "label": "Skills",
+      "group": "Navegação",
+      "tags": [
+        "ferramentas",
+        "caixa",
+        "habilidades"
+      ],
+      "component": "SkillsIcon"
+    },
+    {
+      "name": "configuracoes",
+      "label": "Configurações",
+      "group": "Navegação",
+      "tags": [
+        "interruptor",
+        "ajustes",
+        "preferencias"
+      ],
+      "component": "ConfiguracoesIcon"
+    },
+    {
+      "name": "copiar",
+      "label": "Copiar",
+      "group": "Ações",
+      "tags": [
+        "duplicar",
+        "clipboard"
+      ],
+      "component": "CopiarIcon"
+    },
+    {
+      "name": "adicionar",
+      "label": "Adicionar",
+      "group": "Ações",
+      "tags": [
+        "mais",
+        "novo",
+        "criar"
+      ],
+      "component": "AdicionarIcon"
+    },
+    {
+      "name": "fechar",
+      "label": "Fechar",
+      "group": "Ações",
+      "tags": [
+        "x",
+        "cancelar",
+        "sair"
+      ],
+      "component": "FecharIcon"
+    },
+    {
+      "name": "remover",
+      "label": "Remover",
+      "group": "Ações",
+      "tags": [
+        "lixeira",
+        "revogar",
+        "apagar"
+      ],
+      "component": "RemoverIcon"
+    },
+    {
+      "name": "confirmar",
+      "label": "Confirmar",
+      "group": "Estados",
+      "tags": [
+        "ok",
+        "copiado",
+        "sucesso",
+        "check"
+      ],
+      "component": "ConfirmarIcon"
+    },
+    {
+      "name": "atualizar",
+      "label": "Atualizar",
+      "group": "Ações",
+      "tags": [
+        "recarregar",
+        "refresh"
+      ],
+      "component": "AtualizarIcon"
+    },
+    {
+      "name": "buscar",
+      "label": "Buscar",
+      "group": "Ações",
+      "tags": [
+        "lupa",
+        "procurar",
+        "filtro"
+      ],
+      "component": "BuscarIcon"
+    },
+    {
+      "name": "alerta",
+      "label": "Alerta",
+      "group": "Estados",
+      "tags": [
+        "erro",
+        "aviso",
+        "atencao"
+      ],
+      "component": "AlertaIcon"
+    },
+    {
+      "name": "info",
+      "label": "Informação",
+      "group": "Estados",
+      "tags": [
+        "ajuda",
+        "detalhe"
+      ],
+      "component": "InfoIcon"
+    },
+    {
+      "name": "seta-direita",
+      "label": "Avançar",
+      "group": "Navegação",
+      "tags": [
+        "chevron",
+        "abrir",
+        "proximo"
+      ],
+      "component": "SetaDireitaIcon"
+    },
+    {
+      "name": "seta-baixo",
+      "label": "Expandir",
+      "group": "Navegação",
+      "tags": [
+        "chevron",
+        "abrir",
+        "menu"
+      ],
+      "component": "SetaBaixoIcon"
+    },
+    {
+      "name": "externo",
+      "label": "Abrir fora",
+      "group": "Ações",
+      "tags": [
+        "link",
+        "externo",
+        "navegador"
+      ],
+      "component": "ExternoIcon"
+    },
+    {
+      "name": "editar",
+      "label": "Editar",
+      "group": "Ações",
+      "tags": [
+        "lapis",
+        "renomear",
+        "alterar"
+      ],
+      "component": "EditarIcon"
+    }
+  ]
+}

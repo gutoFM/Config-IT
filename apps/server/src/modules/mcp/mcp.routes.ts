@@ -1,0 +1,23 @@
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { Hono } from "hono";
+import { bearerToken } from "../../shared/crypto";
+import { unauthorized } from "../../shared/errors";
+import type { ActivityRepository } from "../activity/activity.repository";
+import type { AgentsRepository } from "../agents/agents.repository";
+import { createMcpServer } from "./mcp.server";
+
+export function mcpRoutes(agents: AgentsRepository, activity: ActivityRepository) {
+  return new Hono().all("/", async (c) => {
+    const key = bearerToken(c.req.header("authorization"));
+    const agent = key ? agents.authenticate(key) : null;
+    if (!agent) throw unauthorized();
+
+    const server = createMcpServer({ agent, activity });
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    });
+    await server.connect(transport);
+    return transport.handleRequest(c.req.raw);
+  });
+}
