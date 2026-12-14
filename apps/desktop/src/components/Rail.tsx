@@ -17,7 +17,7 @@ const NAV: NavItem[] = [
   { id: "agents", label: "Agentes", icon: AgentesIcon, ready: true },
   { id: "connectors", label: "Conectores", icon: ConectoresIcon, ready: false },
   { id: "memory", label: "Memória", icon: MemoriaIcon, ready: false },
-  { id: "skills", label: "Skills", icon: SkillsIcon, ready: false },
+  { id: "skills", label: "Skills", icon: SkillsIcon, ready: true },
   { id: "activity", label: "Atividade", icon: AtividadeIcon, ready: true },
 ];
 const SETTINGS: NavItem = { id: "settings", label: "Configurações", icon: ConfiguracoesIcon, ready: false };

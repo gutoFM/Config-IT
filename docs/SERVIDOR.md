@@ -9,6 +9,7 @@ Código em `apps/server/src`. Entrada: `index.ts` (sobe o `Bun.serve` em `127.0.
 | `CONFIGIT_PORT` | `4319` | Porta HTTP |
 | `CONFIGIT_DATA_DIR` | `~/.configit` | Pasta do banco |
 | `CONFIGIT_ADMIN_TOKEN` | obrigatório, 32+ caracteres | Autentica a interface no `/v1` |
+| `CONFIGIT_SKILL_DIRS` | `~/.claude/skills`, `~/.agents/skills`, `~/.codex/skills`, `~/.cursor/skills` | Pastas de skills separadas por vírgula, em ordem de prioridade |
 | `CONFIGIT_PARENT_STDIN` | ausente | Com `1`, encerra quando o stdin fecha (usado pelo app desktop) |
 
 ## Autenticação
@@ -27,6 +28,7 @@ Código em `apps/server/src`. Entrada: `index.ts` (sobe o `Bun.serve` em `127.0.
 | DELETE | `/v1/agents/:id` | admin | `{ agent }`, ou 404 se não existe ou já está revogado |
 | GET | `/v1/activity?limit=` | admin | `{ activity: ActivityEntry[] }`, mais recentes primeiro, `limit` de 1 a 500 (padrão 100) |
 | GET | `/v1/activity/summary?since=` | admin | `{ hours, tools }` desde `since` (ms): chamadas e erros por agente e hora cheia (`hourStart` em ms, UTC), e chamadas por agente e ferramenta, da mais usada para a menos |
+| GET | `/v1/skills` | admin | `{ skills: Skill[] }`: id, nome, descrição, pasta de origem, caminho, `usesWeek` (leituras pelo `skill_ler` nos últimos 7 dias) e `lastUsedAt` |
 | GET/POST/DELETE | `/mcp` | agente | MCP Streamable HTTP |
 
 Erros seguem `{ error: { code, message } }`, mapeados em `shared/errors.ts` (`UNAUTHORIZED` 401, `NOT_FOUND` 404, `INVALID_INPUT` 400, `INTERNAL` 500). Erro inesperado vai para o log com `console.error('[server]', ...)` e o cliente recebe só a mensagem genérica.
@@ -42,6 +44,16 @@ Erros seguem `{ error: { code, message } }`, mapeados em `shared/errors.ts` (`UN
 | Nome | O que faz |
 |---|---|
 | `configit_status` | Devolve versão do servidor, tempo no ar e nome do agente conectado |
+| `skills_listar` | Lista as skills das pastas dos agentes: nome, descrição e pasta |
+| `skill_ler` | Recebe `name` e devolve o SKILL.md, o caminho da pasta e os arquivos de apoio. Grava o nome da skill em `activity.target` |
+
+### Skills (`modules/skills/skills.catalog.ts`)
+
+- Lê as pastas a cada chamada, sem cache: skill criada ou apagada aparece na hora. Pasta inexistente é ignorada.
+- Skill é toda subpasta com `SKILL.md`. Nome e descrição vêm do cabeçalho YAML (linha única, aspas ou bloco `>`/`|`); sem `name`, vale o nome da pasta.
+- Mesmo nome em duas pastas: as duas aparecem na lista, e o `skill_ler` entrega a da pasta que vem primeiro em `CONFIGIT_SKILL_DIRS`.
+- O nome pedido pelo agente só é comparado com o catálogo, nunca vira caminho. SKILL.md limitado a 256 KB e a lista de arquivos a 200, sem `.git`, `node_modules` e ocultos.
+- Ainda não há permissão por agente: toda chave ligada enxerga todas as skills.
 
 ## Banco (`db/connection.ts`)
 
@@ -50,10 +62,10 @@ SQLite com `journal_mode = WAL` e `foreign_keys = ON`. Migrações são uma list
 | Tabela | Colunas |
 |---|---|
 | `agents` | `id`, `name`, `key_hash` (único), `key_prefix`, `created_at`, `last_used_at`, `revoked_at` |
-| `activity` | `id`, `agent_id` → `agents.id`, `tool`, `ok`, `duration_ms`, `created_at` (índice por data) |
+| `activity` | `id`, `agent_id` → `agents.id`, `tool`, `target` (alvo da chamada, ex.: nome da skill), `ok`, `duration_ms`, `created_at` (índice por data) |
 
 Datas em milissegundos desde a época (Unix).
 
 ## Testes
 
-`apps/server/test/app.test.ts`: CORS, autenticação admin, ciclo de vida das chaves e fluxo MCP completo com o cliente oficial do SDK (listar e chamar ferramenta, registro de atividade, chave revogada). Rodam com banco `:memory:`.
+`apps/server/test/app.test.ts`: CORS, autenticação admin, ciclo de vida das chaves e fluxo MCP completo com o cliente oficial do SDK (listar e chamar ferramenta, registro de atividade, chave revogada). `apps/server/test/skills.test.ts`: leitura do cabeçalho, catálogo com pastas temporárias (prioridade, pasta sem SKILL.md, pasta inexistente), `skills_listar` e `skill_ler` pelo MCP, nome inválido e contagem de uso. Rodam com banco `:memory:`.

@@ -24,6 +24,12 @@ export interface ToolCount {
   calls: number;
 }
 
+export interface TargetUsage {
+  target: string;
+  recent: number;
+  lastAt: number;
+}
+
 const HOUR_MS = 3_600_000;
 
 interface ActivityRow {
@@ -38,7 +44,7 @@ interface ActivityRow {
 
 export function createActivityRepository(db: Database) {
   const insert = db.query(
-    "INSERT INTO activity (agent_id, tool, ok, duration_ms, created_at) VALUES ($agentId, $tool, $ok, $durationMs, $now)",
+    "INSERT INTO activity (agent_id, tool, target, ok, duration_ms, created_at) VALUES ($agentId, $tool, $target, $ok, $durationMs, $now)",
   );
   const recent = db.query<ActivityRow, [number]>(
     `SELECT a.*, g.name AS agent_name FROM activity a JOIN agents g ON g.id = a.agent_id
@@ -54,7 +60,17 @@ export function createActivityRepository(db: Database) {
      GROUP BY agent_id, tool ORDER BY calls DESC`,
   );
 
+  const byTarget = db.query<{ target: string; recent: number; last_at: number }, [string, number]>(
+    `SELECT target, SUM(created_at >= ?2) AS recent, MAX(created_at) AS last_at
+     FROM activity WHERE tool = ?1 AND ok = 1 AND target IS NOT NULL GROUP BY target`,
+  );
+
   return {
+    /** Uso de cada alvo de uma ferramenta: chamadas desde `since` e a última de todas. */
+    targetUsage(tool: string, since: number): TargetUsage[] {
+      return byTarget.all(tool, since).map((r) => ({ target: r.target, recent: r.recent, lastAt: r.last_at }));
+    },
+
     /** Totais desde `since` (ms): por agente e hora, e por agente e ferramenta. */
     summary(since: number): { hours: HourBucket[]; tools: ToolCount[] } {
       return {
@@ -68,8 +84,15 @@ export function createActivityRepository(db: Database) {
       };
     },
 
-    record(entry: { agentId: string; tool: string; ok: boolean; durationMs: number }): void {
-      insert.run({ ...entry, ok: entry.ok ? 1 : 0, durationMs: Math.round(entry.durationMs), now: Date.now() });
+    record(entry: { agentId: string; tool: string; target?: string | null; ok: boolean; durationMs: number }): void {
+      insert.run({
+        agentId: entry.agentId,
+        tool: entry.tool,
+        target: entry.target ?? null,
+        ok: entry.ok ? 1 : 0,
+        durationMs: Math.round(entry.durationMs),
+        now: Date.now(),
+      });
     },
 
     recent: (limit = 100): ActivityEntry[] =>

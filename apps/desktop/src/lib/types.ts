@@ -40,3 +40,14 @@ export interface ActivitySummary {
   hours: HourBucket[];
   tools: ToolCount[];
 }
+
+/** Skill encontrada numa das pastas de skills dos agentes. */
+export interface Skill {
+  id: string;
+  name: string;
+  description: string;
+  source: string;
+  path: string;
+  usesWeek: number;
+  lastUsedAt: number | null;
+}

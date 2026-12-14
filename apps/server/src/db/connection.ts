@@ -19,6 +19,8 @@ const MIGRATIONS: string[] = [
     created_at INTEGER NOT NULL
   );
   CREATE INDEX activity_created_at ON activity(created_at DESC);`,
+  // Alvo da chamada (ex.: nome da skill lida), para contar uso por item.
+  `ALTER TABLE activity ADD COLUMN target TEXT;`,
 ];
 
 export function openDatabase(path: string): Database {

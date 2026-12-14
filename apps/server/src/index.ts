@@ -4,7 +4,7 @@ import { openDatabase } from "./db/connection";
 
 const config = loadConfig();
 const db = openDatabase(config.dbPath);
-const app = createApp({ db, adminToken: config.adminToken });
+const app = createApp({ db, adminToken: config.adminToken, skillDirs: config.skillDirs });
 
 const server = Bun.serve({ hostname: "127.0.0.1", port: config.port, fetch: app.fetch });
 console.log(`[configit] servidor em http://127.0.0.1:${server.port}`);

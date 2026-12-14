@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { ApiError } from "./errors";
-import type { ActivityEntry, ActivitySummary, Agent, ServerInfo } from "./types";
+import type { ActivityEntry, ActivitySummary, Agent, ServerInfo, Skill } from "./types";
 
 const HEALTH_ATTEMPTS = 40;
 const HEALTH_INTERVAL_MS = 250;
@@ -43,4 +43,5 @@ export const api = {
   listActivity: (limit = 100) =>
     request<{ activity: ActivityEntry[] }>(`/v1/activity?limit=${limit}`).then((r) => r.activity),
   activitySummary: (since: number) => request<ActivitySummary>(`/v1/activity/summary?since=${since}`),
+  listSkills: () => request<{ skills: Skill[] }>("/v1/skills").then((r) => r.skills),
 };

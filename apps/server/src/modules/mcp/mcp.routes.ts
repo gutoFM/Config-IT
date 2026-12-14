@@ -4,15 +4,16 @@ import { bearerToken } from "../../shared/crypto";
 import { unauthorized } from "../../shared/errors";
 import type { ActivityRepository } from "../activity/activity.repository";
 import type { AgentsRepository } from "../agents/agents.repository";
+import type { SkillsCatalog } from "../skills/skills.catalog";
 import { createMcpServer } from "./mcp.server";
 
-export function mcpRoutes(agents: AgentsRepository, activity: ActivityRepository) {
+export function mcpRoutes(agents: AgentsRepository, activity: ActivityRepository, skills: SkillsCatalog) {
   return new Hono().all("/", async (c) => {
     const key = bearerToken(c.req.header("authorization"));
     const agent = key ? agents.authenticate(key) : null;
     if (!agent) throw unauthorized();
 
-    const server = createMcpServer({ agent, activity });
+    const server = createMcpServer({ agent, activity, skills });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
