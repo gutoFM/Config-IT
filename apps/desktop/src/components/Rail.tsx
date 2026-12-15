@@ -16,7 +16,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { id: "agents", label: "Agentes", icon: AgentesIcon, ready: true },
   { id: "connectors", label: "Conectores", icon: ConectoresIcon, ready: false },
-  { id: "memory", label: "Memória", icon: MemoriaIcon, ready: false },
+  { id: "memory", label: "Memória", icon: MemoriaIcon, ready: true },
   { id: "skills", label: "Skills", icon: SkillsIcon, ready: true },
   { id: "activity", label: "Atividade", icon: AtividadeIcon, ready: true },
 ];

@@ -4,6 +4,7 @@ import { connectServer } from "./lib/api";
 import { friendlyError } from "./lib/errors";
 import ActivityView from "./views/ActivityView";
 import AgentsView from "./views/AgentsView";
+import MemoryView from "./views/MemoryView";
 import SkillsView from "./views/SkillsView";
 
 type Status = { state: "connecting" } | { state: "ready"; url: string } | { state: "error"; message: string };
@@ -34,7 +35,7 @@ export default function App(): JSX.Element {
           {status.state === "connecting" && <p className="text-sm text-muted">Ligando o servidor local...</p>}
           {status.state === "error" && <p className="text-sm text-danger">{status.message}</p>}
           {status.state === "ready" &&
-            (view === "activity" ? <ActivityView /> : view === "skills" ? <SkillsView /> : <AgentsView serverUrl={status.url} />)}
+            (view === "activity" ? <ActivityView /> : view === "skills" ? <SkillsView /> : view === "memory" ? <MemoryView /> : <AgentsView serverUrl={status.url} />)}
         </div>
       </main>
     </div>

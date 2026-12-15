@@ -51,3 +51,25 @@ export interface Skill {
   usesWeek: number;
   lastUsedAt: number | null;
 }
+
+/** Nota da memória compartilhada entre os agentes. */
+export interface Memory {
+  id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  pinned: boolean;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdAt: number;
+  updatedAt: number;
+  reads: number;
+  readers: number;
+}
+
+export interface MemoryDraft {
+  title: string;
+  body: string;
+  tags: string[];
+  pinned?: boolean;
+}

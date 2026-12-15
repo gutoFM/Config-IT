@@ -21,6 +21,19 @@ const MIGRATIONS: string[] = [
   CREATE INDEX activity_created_at ON activity(created_at DESC);`,
   // Alvo da chamada (ex.: nome da skill lida), para contar uso por item.
   `ALTER TABLE activity ADD COLUMN target TEXT;`,
+  // Memória compartilhada. created_by/updated_by nulos = escrita pelo app.
+  `CREATE TABLE memories (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    tags TEXT NOT NULL DEFAULT '[]',
+    pinned INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT REFERENCES agents(id),
+    updated_by TEXT REFERENCES agents(id),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX memories_updated_at ON memories(pinned DESC, updated_at DESC);`,
 ];
 
 export function openDatabase(path: string): Database {

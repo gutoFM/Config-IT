@@ -65,7 +65,15 @@ export function createActivityRepository(db: Database) {
      FROM activity WHERE tool = ?1 AND ok = 1 AND target IS NOT NULL GROUP BY target`,
   );
 
+  const readers = db.query<{ target: string; calls: number; agents: number }, [string]>(
+    `SELECT target, COUNT(*) AS calls, COUNT(DISTINCT agent_id) AS agents
+     FROM activity WHERE tool = ? AND ok = 1 AND target IS NOT NULL GROUP BY target`,
+  );
+
   return {
+    /** Quantas vezes cada alvo foi chamado com sucesso e por quantos agentes diferentes. */
+    targetReaders: (tool: string): { target: string; calls: number; agents: number }[] => readers.all(tool),
+
     /** Uso de cada alvo de uma ferramenta: chamadas desde `since` e a última de todas. */
     targetUsage(tool: string, since: number): TargetUsage[] {
       return byTarget.all(tool, since).map((r) => ({ target: r.target, recent: r.recent, lastAt: r.last_at }));
