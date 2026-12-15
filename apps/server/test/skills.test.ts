@@ -78,16 +78,16 @@ describe("skills", () => {
     const { adminFetch, connect } = setup();
     const client = await connect();
 
-    const listed = JSON.parse(textOf(await client.callTool({ name: "skills_listar" }))) as { name: string }[];
+    const listed = JSON.parse(textOf(await client.callTool({ name: "skills_list" }))) as { name: string }[];
     expect(listed).toHaveLength(4);
 
-    const read = await client.callTool({ name: "skill_ler", arguments: { name: "revisar" } });
+    const read = await client.callTool({ name: "skill_read", arguments: { name: "revisar" } });
     expect(read.isError).toBeFalsy();
     expect(textOf(read)).toContain(join(first, "revisar"));
     expect(textOf(read)).toContain("references/lista.md");
     expect(textOf(read)).toContain("Corpo de revisar.");
 
-    const missing = await client.callTool({ name: "skill_ler", arguments: { name: "../../etc/passwd" } });
+    const missing = await client.callTool({ name: "skill_read", arguments: { name: "../../etc/passwd" } });
     expect(missing.isError).toBe(true);
 
     const { skills } = (await (await adminFetch("/v1/skills")).json()) as { skills: { name: string; usesWeek: number }[] };
@@ -96,9 +96,9 @@ describe("skills", () => {
 
     const { activity } = (await (await adminFetch("/v1/activity")).json()) as { activity: { tool: string; ok: boolean }[] };
     expect(activity.map((a) => [a.tool, a.ok])).toEqual([
-      ["skill_ler", false],
-      ["skill_ler", true],
-      ["skills_listar", true],
+      ["skill_read", false],
+      ["skill_read", true],
+      ["skills_list", true],
     ]);
   });
 });

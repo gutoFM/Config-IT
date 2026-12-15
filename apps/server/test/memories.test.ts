@@ -46,21 +46,21 @@ describe("memória", () => {
     const codex = await connect("Codex");
 
     const saved = json<{ id: string; saved: string }>(
-      await claude.callTool({ name: "memoria_salvar", arguments: { title: "Porta fixa", body: "O servidor usa a porta 4319.", tags: ["Projeto"] } }),
+      await claude.callTool({ name: "memory_save", arguments: { title: "Porta fixa", body: "O servidor usa a porta 4319.", tags: ["Projeto"] } }),
     );
     expect(saved.saved).toBe("created");
 
     const found = json<{ id: string; snippet: string; updatedBy: string }[]>(
-      await codex.callTool({ name: "memoria_buscar", arguments: { query: "4319" } }),
+      await codex.callTool({ name: "memory_search", arguments: { query: "4319" } }),
     );
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({ id: saved.id, updatedBy: "Claude Code" });
 
-    const read = json<{ body: string; tags: string[] }>(await codex.callTool({ name: "memoria_ler", arguments: { id: saved.id } }));
+    const read = json<{ body: string; tags: string[] }>(await codex.callTool({ name: "memory_read", arguments: { id: saved.id } }));
     expect(read).toMatchObject({ body: "O servidor usa a porta 4319.", tags: ["projeto"] });
-    await claude.callTool({ name: "memoria_ler", arguments: { id: saved.id } });
+    await claude.callTool({ name: "memory_read", arguments: { id: saved.id } });
 
-    await codex.callTool({ name: "memoria_salvar", arguments: { id: saved.id, title: "Porta fixa", body: "Porta 4319, só em 127.0.0.1." } });
+    await codex.callTool({ name: "memory_save", arguments: { id: saved.id, title: "Porta fixa", body: "Porta 4319, só em 127.0.0.1." } });
 
     const { memories, tags } = (await (await adminFetch("/v1/memories")).json()) as { memories: ListedMemory[]; tags: unknown[] };
     expect(memories[0]).toMatchObject({ createdBy: "Claude Code", updatedBy: "Codex", tags: ["projeto"], reads: 2, readers: 2 });
@@ -95,7 +95,7 @@ describe("memória", () => {
     expect((await adminFetch(`/v1/memories/${id}`, { method: "DELETE" })).status).toBe(404);
 
     const client = await connect("Cursor");
-    const missing = await client.callTool({ name: "memoria_ler", arguments: { id } });
+    const missing = await client.callTool({ name: "memory_read", arguments: { id } });
     expect(missing.isError).toBe(true);
   });
 });

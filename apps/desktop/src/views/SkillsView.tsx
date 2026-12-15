@@ -195,7 +195,7 @@ export default function SkillsView(): JSX.Element {
                   Também em {twins.map((t) => t.source).join(", ")}. O agente recebe a primeira da lista.
                 </p>
               )}
-              <p className="mt-4 text-xs leading-relaxed text-muted">Disponível para todos os agentes ligados, pelas ferramentas skills_listar e skill_ler.</p>
+              <p className="mt-4 text-xs leading-relaxed text-muted">Disponível para todos os agentes ligados, pelas ferramentas skills_list e skill_read.</p>
               <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                 <span className="font-mono text-[11px] text-muted">
                   {selected.usesWeek > 0 ? `${selected.usesWeek} usos esta semana` : selected.lastUsedAt ? `último uso ${timeAgo(selected.lastUsedAt)}` : "nunca usada"}

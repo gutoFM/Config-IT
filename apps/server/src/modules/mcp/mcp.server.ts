@@ -58,30 +58,30 @@ export function createMcpServer({ agent, activity, skills, memories }: McpDeps):
   );
 
   server.registerTool(
-    "skills_listar",
+    "skills_list",
     {
       title: "Listar skills",
       description:
-        "Lista as skills instaladas na máquina (pastas com SKILL.md dos agentes), com nome, descrição e pasta de origem. Use skill_ler para abrir uma.",
+        "Lista as skills instaladas na máquina (pastas com SKILL.md dos agentes), com nome, descrição e pasta de origem. Use skill_read para abrir uma.",
     },
-    tracked("skills_listar", () =>
+    tracked("skills_list", () =>
       text(JSON.stringify(skills.list().map(({ name, description, source }) => ({ name, description, source })))),
     ),
   );
 
   server.registerTool(
-    "skill_ler",
+    "skill_read",
     {
       title: "Ler skill",
       description:
         "Devolve as instruções (SKILL.md) de uma skill pelo nome, o caminho da pasta e a lista de arquivos de apoio, que podem ser lidos pelo caminho.",
-      inputSchema: { name: z.string().min(1).max(200).describe("Nome da skill, como aparece em skills_listar") },
+      inputSchema: { name: z.string().min(1).max(200).describe("Nome da skill, como aparece em skills_list") },
     },
     tracked(
-      "skill_ler",
+      "skill_read",
       ({ name }: { name: string }) => {
         const found = skills.read(name);
-        if (!found) return text(`Skill "${name}" não encontrada. Use skills_listar para ver os nomes.`, true);
+        if (!found) return text(`Skill "${name}" não encontrada. Use skills_list para ver os nomes.`, true);
         const files = found.files.filter((f) => f !== "SKILL.md");
         return text(
           `Pasta: ${found.skill.path}\n` +
@@ -94,18 +94,18 @@ export function createMcpServer({ agent, activity, skills, memories }: McpDeps):
   );
 
   server.registerTool(
-    "memoria_buscar",
+    "memory_search",
     {
       title: "Buscar na memória",
       description:
-        "Busca nas notas compartilhadas entre os agentes desta máquina (preferências, regras, decisões, contexto de projetos). Sem consulta, lista as mais recentes. Use memoria_ler para o texto completo.",
+        "Busca nas notas compartilhadas entre os agentes desta máquina (preferências, regras, decisões, contexto de projetos). Sem consulta, lista as mais recentes. Use memory_read para o texto completo.",
       inputSchema: {
         query: z.string().max(200).optional().describe("Texto a procurar no título e no corpo"),
         tag: z.string().max(40).optional().describe("Só notas com esta etiqueta"),
         limit: z.number().int().min(1).max(50).optional().describe("Máximo de notas (padrão 20)"),
       },
     },
-    tracked("memoria_buscar", ({ query, tag, limit }: { query?: string; tag?: string; limit?: number }) =>
+    tracked("memory_search", ({ query, tag, limit }: { query?: string; tag?: string; limit?: number }) =>
       text(
         JSON.stringify(
           memories.search({ query, tag: tag?.toLowerCase(), limit: limit ?? 20 }).map((m) => ({
@@ -123,17 +123,17 @@ export function createMcpServer({ agent, activity, skills, memories }: McpDeps):
   );
 
   server.registerTool(
-    "memoria_ler",
+    "memory_read",
     {
       title: "Ler nota da memória",
       description: "Devolve uma nota da memória compartilhada pelo id, com título, etiquetas e texto completo.",
-      inputSchema: { id: z.string().min(1).max(64).describe("Id da nota, como aparece em memoria_buscar") },
+      inputSchema: { id: z.string().min(1).max(64).describe("Id da nota, como aparece em memory_search") },
     },
     tracked(
-      "memoria_ler",
+      "memory_read",
       ({ id }: { id: string }) => {
         const m = memories.get(id);
-        if (!m) return text(`Nota "${id}" não encontrada. Use memoria_buscar para ver os ids.`, true);
+        if (!m) return text(`Nota "${id}" não encontrada. Use memory_search para ver os ids.`, true);
         return text(
           JSON.stringify({
             id: m.id,
@@ -151,7 +151,7 @@ export function createMcpServer({ agent, activity, skills, memories }: McpDeps):
   );
 
   server.registerTool(
-    "memoria_salvar",
+    "memory_save",
     {
       title: "Salvar nota na memória",
       description:
@@ -163,7 +163,7 @@ export function createMcpServer({ agent, activity, skills, memories }: McpDeps):
       },
     },
     tracked(
-      "memoria_salvar",
+      "memory_save",
       ({ id, title, body, tags }: { id?: string; title: string; body: string; tags?: string[] }) => {
         if (id) {
           const updated = memories.update(id, { title, body, ...(tags ? { tags } : {}) }, agent.id);
@@ -177,14 +177,14 @@ export function createMcpServer({ agent, activity, skills, memories }: McpDeps):
   );
 
   server.registerTool(
-    "memoria_apagar",
+    "memory_delete",
     {
       title: "Apagar nota da memória",
       description: "Apaga uma nota da memória compartilhada pelo id. Use só quando o usuário pedir ou a nota estiver errada.",
       inputSchema: { id: z.string().min(1).max(64).describe("Id da nota") },
     },
     tracked(
-      "memoria_apagar",
+      "memory_delete",
       ({ id }: { id: string }) => (memories.remove(id) ? text(JSON.stringify({ id, deleted: true })) : text(`Nota "${id}" não encontrada.`, true)),
       ({ id }) => id,
     ),

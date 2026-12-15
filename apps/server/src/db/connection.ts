@@ -34,6 +34,12 @@ const MIGRATIONS: string[] = [
     updated_at INTEGER NOT NULL
   );
   CREATE INDEX memories_updated_at ON memories(pinned DESC, updated_at DESC);`,
+  // Ferramentas passaram a ter nome em inglês: o histórico acompanha para não zerar as contagens.
+  `UPDATE activity SET tool = CASE tool
+     WHEN 'skills_listar' THEN 'skills_list' WHEN 'skill_ler' THEN 'skill_read'
+     WHEN 'memoria_buscar' THEN 'memory_search' WHEN 'memoria_ler' THEN 'memory_read'
+     WHEN 'memoria_salvar' THEN 'memory_save' WHEN 'memoria_apagar' THEN 'memory_delete'
+     ELSE tool END;`,
 ];
 
 export function openDatabase(path: string): Database {

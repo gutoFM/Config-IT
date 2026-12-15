@@ -11,7 +11,7 @@ export function memoriesRoutes(memories: MemoriesRepository, activity: ActivityR
   return new Hono()
     .get("/", (c) => {
       const { q, tag } = querySchema.parse(c.req.query());
-      const reads = new Map(activity.targetReaders("memoria_ler").map((r) => [r.target, r]));
+      const reads = new Map(activity.targetReaders("memory_read").map((r) => [r.target, r]));
       const list = memories.search({ query: q, tag }).map((m) => ({
         ...m,
         reads: reads.get(m.id)?.calls ?? 0,
