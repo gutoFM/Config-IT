@@ -73,3 +73,19 @@ export interface MemoryDraft {
   tags: string[];
   pinned?: boolean;
 }
+
+export type ConnectorStatus = "pending" | "connected" | "error";
+
+/** Serviço externo (servidor MCP) ligado por OAuth; as ferramentas vão para todos os agentes com o prefixo `slug__`. */
+export interface Connector {
+  id: string;
+  name: string;
+  slug: string;
+  url: string;
+  status: ConnectorStatus;
+  lastError: string | null;
+  authorized: boolean;
+  tools: { name: string; description: string }[];
+  toolsAt: number | null;
+  createdAt: number;
+}

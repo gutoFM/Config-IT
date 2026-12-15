@@ -2,9 +2,12 @@ import { createApp } from "./app";
 import { loadConfig } from "./config/env";
 import { openDatabase } from "./db/connection";
 
+// Tudo que o servidor criar (banco, WAL, pastas) nasce visível só para o dono.
+process.umask(0o077);
+
 const config = loadConfig();
 const db = openDatabase(config.dbPath);
-const app = createApp({ db, adminToken: config.adminToken, skillDirs: config.skillDirs });
+const app = createApp({ db, adminToken: config.adminToken, skillDirs: config.skillDirs, publicUrl: `http://127.0.0.1:${config.port}` });
 
 const server = Bun.serve({ hostname: "127.0.0.1", port: config.port, fetch: app.fetch });
 console.log(`[configit] servidor em http://127.0.0.1:${server.port}`);

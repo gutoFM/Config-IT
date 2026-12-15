@@ -15,7 +15,7 @@ interface NavItem {
 /** Tomadas da régua, de cima para baixo. As que ainda não existem aparecem como "em breve". */
 const NAV: NavItem[] = [
   { id: "agents", label: "Agentes", icon: AgentesIcon, ready: true },
-  { id: "connectors", label: "Conectores", icon: ConectoresIcon, ready: false },
+  { id: "connectors", label: "Conectores", icon: ConectoresIcon, ready: true },
   { id: "memory", label: "Memória", icon: MemoriaIcon, ready: true },
   { id: "skills", label: "Skills", icon: SkillsIcon, ready: true },
   { id: "activity", label: "Atividade", icon: AtividadeIcon, ready: true },

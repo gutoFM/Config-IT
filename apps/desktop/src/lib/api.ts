@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { ApiError } from "./errors";
-import type { ActivityEntry, ActivitySummary, Agent, Memory, MemoryDraft, ServerInfo, Skill } from "./types";
+import type { ActivityEntry, ActivitySummary, Agent, Connector, Memory, MemoryDraft, ServerInfo, Skill } from "./types";
 
 const HEALTH_ATTEMPTS = 40;
 const HEALTH_INTERVAL_MS = 250;
@@ -54,5 +54,12 @@ export const api = {
   updateMemory: (id: string, patch: Partial<MemoryDraft>) =>
     request<{ memory: Memory }>(`/v1/memories/${id}`, { method: "PATCH", body: JSON.stringify(patch) }).then((r) => r.memory),
   deleteMemory: (id: string) => request<{ ok: true }>(`/v1/memories/${id}`, { method: "DELETE" }),
+  listConnectors: () => request<{ connectors: Connector[] }>("/v1/connectors").then((r) => r.connectors),
+  createConnector: (name: string, url: string) =>
+    request<{ connector: Connector; authorizationUrl: string | null }>("/v1/connectors", { method: "POST", body: JSON.stringify({ name, url }) }),
+  connectConnector: (id: string) =>
+    request<{ connector: Connector; authorizationUrl: string | null }>(`/v1/connectors/${id}/connect`, { method: "POST" }),
+  refreshConnector: (id: string) => request<{ connector: Connector }>(`/v1/connectors/${id}/refresh`, { method: "POST" }).then((r) => r.connector),
+  deleteConnector: (id: string) => request<{ ok: true }>(`/v1/connectors/${id}`, { method: "DELETE" }),
   listSkills: () => request<{ skills: Skill[] }>("/v1/skills").then((r) => r.skills),
 };

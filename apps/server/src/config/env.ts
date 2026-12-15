@@ -24,7 +24,7 @@ export interface AppConfig {
 
 export function loadConfig(source: Record<string, string | undefined> = process.env): AppConfig {
   const env = envSchema.parse(source);
-  mkdirSync(env.CONFIGIT_DATA_DIR, { recursive: true });
+  mkdirSync(env.CONFIGIT_DATA_DIR, { recursive: true, mode: 0o700 });
   return {
     port: env.CONFIGIT_PORT,
     dataDir: env.CONFIGIT_DATA_DIR,

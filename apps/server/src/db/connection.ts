@@ -1,3 +1,5 @@
+import { chmodSync, existsSync } from "node:fs";
+import { dirname } from "node:path";
 import { Database } from "bun:sqlite";
 
 const MIGRATIONS: string[] = [
@@ -40,11 +42,33 @@ const MIGRATIONS: string[] = [
      WHEN 'memoria_buscar' THEN 'memory_search' WHEN 'memoria_ler' THEN 'memory_read'
      WHEN 'memoria_salvar' THEN 'memory_save' WHEN 'memoria_apagar' THEN 'memory_delete'
      ELSE tool END;`,
+  // Conectores: servidores MCP externos autorizados por OAuth. Tokens só neste banco, que fica com permissão 600.
+  `CREATE TABLE connectors (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    url TEXT NOT NULL,
+    status TEXT NOT NULL,
+    last_error TEXT,
+    client_info TEXT,
+    tokens TEXT,
+    code_verifier TEXT,
+    oauth_state TEXT UNIQUE,
+    tools TEXT NOT NULL DEFAULT '[]',
+    tools_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );`,
 ];
 
 export function openDatabase(path: string): Database {
   const db = new Database(path, { create: true, strict: true });
   db.run("PRAGMA journal_mode = WAL");
+  // O banco guarda tokens de conectores: pasta, banco e arquivos do WAL só para o dono.
+  if (path !== ":memory:") {
+    chmodSync(dirname(path), 0o700);
+    for (const file of [path, `${path}-wal`, `${path}-shm`]) if (existsSync(file)) chmodSync(file, 0o600);
+  }
   db.run("PRAGMA foreign_keys = ON");
   migrate(db);
   return db;
