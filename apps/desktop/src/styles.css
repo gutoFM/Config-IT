@@ -20,6 +20,47 @@
   --radius-control: 6px; /* 14 do cartão menos 8 de padding */
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Movimento: tudo que aparece, some ou muda de lugar usa estas curvas e durações. */
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1); /* sai rápido e assenta devagar */
+  --animate-enter: enter 320ms var(--ease-fluid) both; /* bloco que entra: sobe 6 px e acende */
+  --animate-pop: pop 180ms var(--ease-fluid) both; /* menu e dica: cresce de 96 % */
+  --animate-tape: tape 260ms var(--ease-fluid) both; /* fita colada: cresce de 90 % */
+  --animate-draw: draw 520ms var(--ease-fluid) both; /* cabo desenhado da tomada até o painel */
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes tape {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+}
+
+/* Quem pede menos movimento vê só a troca de estado, sem deslocamento. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 html,

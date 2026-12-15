@@ -1,4 +1,5 @@
 import { type JSX, useEffect, useMemo, useState } from "react";
+import Collapse from "../components/Collapse";
 import HourBars from "../components/HourBars";
 import { AlertaIcon } from "../components/icons/src";
 import Tape from "../components/Tape";
@@ -76,12 +77,12 @@ export default function ActivityView(): JSX.Element {
         )}
       </header>
 
-      {error && (
+      <Collapse open={error !== null}>
         <p className="mt-4 flex items-center gap-2 rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
           <AlertaIcon size={16} className="shrink-0" />
           {error}
         </p>
-      )}
+      </Collapse>
 
       <div className="mt-6 grid grid-cols-[auto_1fr_auto] items-end gap-7 border-b border-line-2 pb-[18px]">
         <div>
@@ -95,7 +96,7 @@ export default function ActivityView(): JSX.Element {
         </div>
       </div>
 
-      <ul className="relative mt-1.5 flex-1 before:absolute before:top-0 before:bottom-0 before:left-[5px] before:w-1 before:rounded-sm before:bg-wire">
+      <ul key={filter ?? "todos"} className="relative mt-1.5 flex-1 before:absolute before:top-0 before:bottom-0 before:left-[5px] before:w-1 before:rounded-sm before:bg-wire">
         {visible.length === 0 && (
           <li className="py-6 pl-[30px] text-[13px] text-muted">Nenhuma chamada ainda. Quando um agente usar uma ferramenta, ela aparece aqui na hora.</li>
         )}
@@ -105,14 +106,18 @@ export default function ActivityView(): JSX.Element {
           if (group !== lastGroup) {
             lastGroup = group;
             rows.push(
-              <li key={`g-${group}`} className="h-[30px] pl-[22px] leading-[34px]">
+              <li key={`g-${group}`} className="h-[30px] animate-enter pl-[22px] leading-[34px]">
                 <span className="bg-bg px-1 font-mono text-[11px] text-muted">{group}</span>
               </li>,
             );
           }
           const newest = index === 0 && group === "agora";
           rows.push(
-            <li key={entry.id} className="relative grid h-10 grid-cols-[22px_86px_150px_1fr_auto] items-center border-b border-line text-[13px]">
+            <li
+              key={entry.id}
+              className="relative grid h-10 animate-enter grid-cols-[22px_86px_150px_1fr_auto] items-center border-b border-line text-[13px]"
+              style={{ animationDelay: `${Math.min(index, 12) * 25}ms` }}
+            >
               <i
                 className={`size-3.5 rounded-full border-[3px] border-bg outline outline-1 ${
                   !entry.ok ? "bg-danger outline-danger" : newest ? "bg-ok outline-ok" : "bg-surface-3 outline-line-2"

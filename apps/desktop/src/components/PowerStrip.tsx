@@ -57,12 +57,14 @@ export default function PowerStrip({ agents, selectedId, lights, adding, onSelec
               {selected && (
                 <>
                   <path
+                    pathLength={1}
+                    strokeDasharray="1"
                     d={`M${x} ${CY + 30} C ${x} ${CY + 70}, ${x + 26} ${CY + 66}, ${x + 20} ${CY + 88} S ${x} ${HEIGHT - 14}, ${x} ${HEIGHT}`}
-                    className="fill-none stroke-muted"
+                    className="animate-draw fill-none stroke-muted"
                     strokeWidth="5"
                     strokeLinecap="round"
                   />
-                  <circle cx={x} cy={CY} r="46" className="fill-none stroke-ink" strokeWidth="1.5" />
+                  <circle cx={x} cy={CY} r="46" className="origin-center animate-pop fill-none stroke-ink [transform-box:fill-box]" strokeWidth="1.5" />
                 </>
               )}
               <circle cx={x} cy={CY} r="38" className="fill-bg stroke-line-2" strokeWidth="1.5" />
@@ -70,7 +72,7 @@ export default function PowerStrip({ agents, selectedId, lights, adding, onSelec
                 <>
                   <circle cx={x} cy={CY} r="30" className="fill-plug stroke-line-2" strokeWidth="1.5" />
                   <path d={`M${x - 9} ${CY - 6}h18 M${x - 9} ${CY}h18 M${x - 9} ${CY + 6}h18`} className="stroke-wire" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx={x + 27} cy={CY - 27} r="4.5" className={`${LIGHT_CLASS[lights[agent.id] ?? "idle"]} stroke-surface`} strokeWidth="2" />
+                  <circle cx={x + 27} cy={CY - 27} r="4.5" className={`${LIGHT_CLASS[lights[agent.id] ?? "idle"]} stroke-surface transition-[fill] duration-500`} strokeWidth="2" />
                 </>
               ) : (
                 HOLES.map(([dx, dy]) => <circle key={`${dx}${dy}`} cx={x + dx} cy={CY + dy} r="4" className="fill-surface-3" />)
@@ -85,7 +87,7 @@ export default function PowerStrip({ agents, selectedId, lights, adding, onSelec
         return (
           <div key={x}>
             {agent ? (
-              <Tape className="absolute z-[1] max-w-[150px] -translate-x-1/2 overflow-hidden text-ellipsis" tilt={i % 2 ? 2 : -2} style={{ left: pct(x, width), top: pct(TAPE_Y, HEIGHT) }}>
+              <Tape className="absolute z-[1] max-w-[150px] -translate-x-1/2 animate-tape overflow-hidden text-ellipsis" tilt={i % 2 ? 2 : -2} style={{ left: pct(x, width), top: pct(TAPE_Y, HEIGHT) }}>
                 {agent.name}
               </Tape>
             ) : (
@@ -103,7 +105,7 @@ export default function PowerStrip({ agents, selectedId, lights, adding, onSelec
                 event.preventDefault();
                 onMenu(agent.id, event.clientX, event.clientY);
               }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full"
+              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-[scale] duration-150 active:scale-95"
               style={{ left: pct(x, width), top: pct(CY, HEIGHT), width: pct(SOCKET_HIT, width), aspectRatio: "1" }}
             />
           </div>

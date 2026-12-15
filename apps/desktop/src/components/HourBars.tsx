@@ -16,7 +16,7 @@ export default function HourBars({ values, nowIndex, className = "", label }: Pr
       {values.map((value, hour) => (
         <i
           key={hour}
-          className={`min-h-[2px] flex-1 rounded-[2px] ${hour === nowIndex ? "bg-ink" : "bg-wire"}`}
+          className={`min-h-[2px] flex-1 rounded-[2px] transition-[height,background-color] duration-500 ease-(--ease-fluid) ${hour === nowIndex ? "bg-ink" : "bg-wire"}`}
           style={{ height: `${(value / max) * 100}%` }}
         />
       ))}

@@ -1,5 +1,6 @@
-import { type FormEvent, type JSX, useCallback, useEffect, useMemo, useState } from "react";
+import { type FormEvent, type JSX, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Button from "../components/Button";
+import Collapse from "../components/Collapse";
 import ContextMenu from "../components/ContextMenu";
 import CopyBlock from "../components/CopyBlock";
 import HourBars from "../components/HourBars";
@@ -40,6 +41,7 @@ export default function AgentsView({ serverUrl }: Props): JSX.Element {
   // Agente esperando a confirmação para desligar (o app desktop não tem window.confirm).
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
 
   const load = useCallback(async (): Promise<void> => {
     try {
@@ -96,6 +98,11 @@ export default function AgentsView({ serverUrl }: Props): JSX.Element {
     }
   };
 
+  // Ao abrir a confirmação, o foco vai para "Desligar agora" (Esc ou Cancelar desfazem).
+  useEffect(() => {
+    if (confirmingId) confirmRef.current?.focus();
+  }, [confirmingId]);
+
   const unplug = async (agent: Agent): Promise<void> => {
     try {
       await api.revokeAgent(agent.id);
@@ -123,12 +130,12 @@ export default function AgentsView({ serverUrl }: Props): JSX.Element {
         </p>
       </header>
 
-      {error && (
+      <Collapse open={error !== null}>
         <p className="mt-4 flex items-center gap-2 rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
           <AlertaIcon size={16} className="shrink-0" />
           {error}
         </p>
-      )}
+      </Collapse>
 
       <div className="mt-5">
         <PowerStrip
@@ -165,11 +172,13 @@ export default function AgentsView({ serverUrl }: Props): JSX.Element {
         {portLeft && (
           <span
             aria-hidden="true"
-            className="absolute -top-[6px] h-2.5 w-[18px] -translate-x-1/2 rounded-[4px] border border-ink/20 bg-surface-3"
+            className="absolute -top-[6px] h-2.5 w-[18px] -translate-x-1/2 rounded-[4px] border border-ink/20 bg-surface-3 transition-[left] duration-500 ease-(--ease-fluid)"
             style={{ left: portLeft }}
           />
         )}
 
+        {/* Troca de conteúdo (outro agente, criar, chave nova) entra com fluidez. */}
+        <div key={current.kind === "create" ? "create" : `${current.kind}-${selectedId}`} className="h-full animate-enter">
         {current.kind === "create" && (
           <div className="flex items-center gap-8">
             {plugged.length === 0 && <EmptyAgents className="w-44 shrink-0 text-muted" />}
@@ -266,28 +275,31 @@ export default function AgentsView({ serverUrl }: Props): JSX.Element {
               <p className="mt-4 text-xs leading-relaxed text-muted">
                 A chave aparece só na criação. Se este agente perdeu a dele, desligue e ligue de novo numa tomada livre.
               </p>
-              {confirmingId === selected.id ? (
-                <div className="mt-auto rounded-control border border-danger/40 bg-danger/10 p-3" role="alertdialog" aria-label={`Desligar ${selected.name}`}>
-                  <p className="text-[13px] text-ink">Desligar {selected.name}? A chave para de funcionar na hora.</p>
-                  <div className="mt-3 flex gap-2">
-                    <Button variant="danger" onClick={() => unplug(selected)} autoFocus>
-                      <RemoverIcon size={16} />
-                      Desligar agora
-                    </Button>
-                    <Button onClick={() => setConfirmingId(null)}>Cancelar</Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-auto flex gap-2 pt-4">
+              {/* O botão recolhe e a confirmação abre no mesmo lugar, sem salto. */}
+              <div className="mt-auto pt-4">
+                <Collapse open={confirmingId !== selected.id}>
                   <Button variant="danger" onClick={() => setConfirmingId(selected.id)}>
                     <RemoverIcon size={16} />
                     Desligar
                   </Button>
-                </div>
-              )}
+                </Collapse>
+                <Collapse open={confirmingId === selected.id}>
+                  <div className="rounded-control border border-danger/40 bg-danger/10 p-3" role="alertdialog" aria-label={`Desligar ${selected.name}`}>
+                    <p className="text-[13px] text-ink">Desligar {selected.name}? A chave para de funcionar na hora.</p>
+                    <div className="mt-3 flex gap-2">
+                      <Button ref={confirmRef} variant="danger" onClick={() => unplug(selected)}>
+                        <RemoverIcon size={16} />
+                        Desligar agora
+                      </Button>
+                      <Button onClick={() => setConfirmingId(null)}>Cancelar</Button>
+                    </div>
+                  </div>
+                </Collapse>
+              </div>
             </div>
           </div>
         )}
+        </div>
       </section>
 
       {unplugged > 0 && (

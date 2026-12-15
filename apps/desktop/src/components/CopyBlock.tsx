@@ -25,9 +25,11 @@ export default function CopyBlock({ label, value }: Props): JSX.Element {
     <div className="rounded-control border border-line bg-bg">
       <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
         <span className="text-xs text-muted">{label}</span>
-        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-control text-xs text-muted hover:text-ink">
-          {copied ? <ConfirmarIcon size={14} className="text-ok" /> : <CopiarIcon size={14} />}
-          {copied ? "Copiado" : "Copiar"}
+        <button type="button" onClick={copy} className="inline-flex items-center gap-1.5 rounded-control text-xs text-muted transition-colors duration-200 hover:text-ink active:scale-95">
+          <span key={copied ? "ok" : "copy"} className="inline-flex animate-pop items-center gap-1.5">
+            {copied ? <ConfirmarIcon size={14} className="text-ok" /> : <CopiarIcon size={14} />}
+            {copied ? "Copiado" : "Copiar"}
+          </span>
         </button>
       </div>
       <pre className="overflow-x-auto px-3 py-2.5 font-mono text-xs leading-relaxed text-ink">{value}</pre>

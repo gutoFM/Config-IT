@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, JSX } from "react";
+import type { ButtonHTMLAttributes, JSX, Ref } from "react";
 
 type Variant = "primary" | "ghost" | "danger";
 
@@ -10,13 +10,14 @@ const VARIANTS: Record<Variant, string> = {
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export default function Button({ variant = "ghost", className = "", ...props }: Props): JSX.Element {
   return (
     <button
       type="button"
-      className={`inline-flex h-9 items-center gap-2 rounded-control px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-9 items-center gap-2 rounded-control px-3.5 text-sm font-medium transition duration-200 ease-(--ease-fluid) active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );

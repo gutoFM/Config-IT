@@ -1,6 +1,7 @@
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Button from "../components/Button";
+import Collapse from "../components/Collapse";
 import { AlertaIcon, BuscarIcon, ExternoIcon } from "../components/icons/src";
 import Tape from "../components/Tape";
 import { api } from "../lib/api";
@@ -48,6 +49,15 @@ export default function SkillsView(): JSX.Element {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  // Bordas do painel que ainda escondem conteúdo: só elas ganham o esmaecido.
+  const [edges, setEdges] = useState({ top: false, bottom: false });
+  const measureEdges = useCallback((): void => {
+    const board = boardRef.current;
+    if (!board) return;
+    const top = board.scrollTop > 2;
+    const bottom = board.scrollTop + board.clientHeight < board.scrollHeight - 2;
+    setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+  }, []);
 
   const load = useCallback(async (): Promise<void> => {
     try {
@@ -81,8 +91,16 @@ export default function SkillsView(): JSX.Element {
       { root: board, rootMargin: "0px 0px -36px 0px" },
     );
     board.querySelectorAll("[data-tag]").forEach((tag) => observer.observe(tag));
-    return () => observer.disconnect();
-  }, [groups]);
+    const resize = new ResizeObserver(measureEdges);
+    resize.observe(board);
+    measureEdges();
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+    };
+  }, [groups, measureEdges]);
+
+  const fade = `linear-gradient(${edges.top ? "transparent" : "#000"}, #000 24px, #000 calc(100% - 64px), ${edges.bottom ? "transparent" : "#000"})`;
 
   const openFolder = async (skill: Skill): Promise<void> => {
     try {
@@ -104,12 +122,12 @@ export default function SkillsView(): JSX.Element {
         </p>
       </header>
 
-      {error && (
+      <Collapse open={error !== null}>
         <p className="mt-4 flex items-center gap-2 rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
           <AlertaIcon size={16} className="shrink-0" />
           {error}
         </p>
-      )}
+      </Collapse>
 
       <div className="mt-5 flex items-center gap-4">
         <label className="flex h-[34px] flex-1 items-center gap-2 rounded-control border border-line-2 bg-bg px-3 text-faint focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
@@ -136,7 +154,9 @@ export default function SkillsView(): JSX.Element {
       <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1fr_280px] gap-3.5">
         <div
           ref={boardRef}
-          className="flex min-h-0 flex-col gap-[18px] overflow-y-auto rounded-card border-[1.5px] border-line-2 bg-surface bg-[radial-gradient(circle,var(--color-line-2)_1.5px,transparent_2px)] bg-size-[20px_20px] bg-local px-4 pt-3.5 pb-10 [mask-image:linear-gradient(transparent,#000_18px,#000_82%,transparent)] [scrollbar-width:none]"
+          onScroll={measureEdges}
+          style={{ maskImage: fade, WebkitMaskImage: fade }}
+          className="flex min-h-0 flex-col gap-[18px] overflow-y-auto rounded-card border-[1.5px] border-line-2 bg-surface bg-[radial-gradient(circle,var(--color-line-2)_1.5px,transparent_2px)] bg-size-[20px_20px] bg-local px-4 pt-3.5 pb-10 [scrollbar-width:none]"
         >
           {skills !== null && visible.length === 0 && (
             <p className="py-8 text-center text-[13px] text-muted">
@@ -162,9 +182,9 @@ export default function SkillsView(): JSX.Element {
           ))}
         </div>
 
-        <aside className="flex min-h-0 flex-col rounded-card border border-ink/20 bg-surface p-5">
+        <aside className="flex min-h-0 flex-col rounded-card border border-ink/20 bg-surface p-5 transition-colors duration-300">
           {selected ? (
-            <>
+            <div key={selected.id} className="flex min-h-0 flex-1 animate-enter flex-col">
               <p className="font-mono text-[17px]">{selected.name}</p>
               <p className="mt-2 line-clamp-[8] overflow-hidden text-[13px] leading-relaxed text-muted">{selected.description || "Sem descrição no SKILL.md."}</p>
               <p className="mt-3 truncate rounded-control border border-line bg-bg px-2.5 py-2 font-mono text-[11.5px] text-muted" title={selected.path}>
@@ -185,7 +205,7 @@ export default function SkillsView(): JSX.Element {
                   Abrir pasta
                 </Button>
               </div>
-            </>
+            </div>
           ) : (
             <p className="text-[13px] text-muted">Escolha uma skill para ver os detalhes.</p>
           )}

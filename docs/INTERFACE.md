@@ -36,6 +36,16 @@ Só o tema escuro existe no app. O tema claro está desenhado (tokens no arquivo
 - **Estado vazio** (`components/illustrations/EmptyAgents.tsx`): régua com uma fita escrita e duas tracejadas, no traço da logo. O tremor é um filtro SVG (`feTurbulence` + `feDisplacementMap`) com id único por instância (`useId`). O traço feito à mão aparece só na marca e nos estados vazios; telas de trabalho ficam limpas.
 - **Fita** (`components/Tape.tsx`): etiqueta escrita (creme) ou lugar que espera algo (tracejada). É o único calor da interface.
 
+## Movimento
+
+Tudo que aparece, some ou muda de lugar se move; nada troca de estado em salto.
+
+- Tokens em `styles.css` (`@theme`): curva `--ease-fluid` (sai rápido e assenta devagar) e as animações `animate-enter` (bloco sobe 6 px e acende, 320 ms), `animate-pop` (menu, dica e troca de ícone, 180 ms), `animate-tape` (fita colada, 260 ms) e `animate-draw` (cabo desenhado, 520 ms).
+- As animações usam as propriedades `translate` e `scale` soltas, não `transform`, para não brigar com a inclinação das fitas nem com o centralizado (`-translate-x-1/2`).
+- Abrir e fechar altura: `components/Collapse.tsx` (linha do grid de 0fr a 1fr, sem medir em JS; fechado fica `inert`). Usado na confirmação do Desligar, que recolhe o botão e abre a caixa no mesmo lugar, e nos avisos de erro.
+- Troca de tela, de agente no painel e de skill no detalhe: o bloco recebe `key` novo e entra com `animate-enter`. Linhas novas da Atividade entram com atraso de 25 ms por linha (máximo 12).
+- Movimento reduzido no sistema: todas as durações caem para 1 ms.
+
 ## Interior: a régua é a interface
 
 A marca não fica só na logo: cada tela é um objeto da régua.
@@ -44,7 +54,7 @@ A marca não fica só na logo: cada tela é um objeto da régua.
 - **Barra lateral** (`components/Rail.tsx`): régua em pé de 84 px, sem linha de separação. O interruptor no topo mostra o servidor (verde ligado, cinza ligando, vermelho desligado). Cada item é uma tomada; o ativo é o plugue encaixado, com contorno na tinta e a fita do nome saindo para o lado. Passar o mouse ou focar pelo teclado mostra a dica com o nome. Conectores, Memória e Configurações aparecem como "em breve" até existirem no servidor.
 - **Agentes** (`views/AgentsView.tsx`, `components/PowerStrip.tsx`): régua deitada com no mínimo 6 tomadas (cresce com os agentes). Cada agente ligado é um plugue com fita e luz: verde se chamou nos últimos 5 minutos, vermelha se também falhou nesta hora, cinza parada. Tomada livre tem fita tracejada "+ ligar" e abre o formulário. Só o plugue selecionado tem cabo, que desce até a porta do painel de detalhe (chamadas por hora hoje, ferramentas mais usadas, Desligar). A chave aparece só no painel logo após a criação. Botão direito num plugue abre o menu (`components/ContextMenu.tsx`: Ver detalhes, Desligar). Desligar pede confirmação dentro do painel: o app desktop não tem `window.confirm`, então nenhuma ação pode depender dele.
 - **Atividade** (`views/ActivityView.tsx`): o fio. Total do dia, barras por hora e falhas no topo; cada chamada é um nó no fio, agrupada em "agora", "na última hora", "hoje" e "antes de hoje"; filtros por agente em fita.
-- **Skills** (`views/SkillsView.tsx`, `lib/skills.ts`): painel perfurado com um trilho por pasta de origem e o nome da pasta fixo no topo enquanto rola. Cada skill é uma etiqueta pendurada com a barra de uso da semana; sem uso fica apagada. O painel rola sem barra, com as bordas esmaecidas, e as etiquetas surgem ao entrar na área visível (`IntersectionObserver`, desligado com movimento reduzido). Busca sem acento por nome e descrição, filtros em fita (todas, mais usadas, sem uso há 30 dias) e detalhe com caminho, pastas repetidas e "Abrir pasta" (`revealItemInDir` do plugin opener).
+- **Skills** (`views/SkillsView.tsx`, `lib/skills.ts`): painel perfurado com um trilho por pasta de origem e o nome da pasta fixo no topo enquanto rola. Cada skill é uma etiqueta pendurada com a barra de uso da semana; sem uso fica apagada. O painel rola sem barra; só a borda que ainda esconde conteúdo fica esmaecida (no topo, nada esmaece), e as etiquetas surgem ao entrar na área visível (`IntersectionObserver`, desligado com movimento reduzido). Busca sem acento por nome e descrição, filtros em fita (todas, mais usadas, sem uso há 30 dias) e detalhe com caminho, pastas repetidas e "Abrir pasta" (`revealItemInDir` do plugin opener).
 - Números do dia vêm de `GET /v1/activity/summary` (ver [SERVIDOR.md](SERVIDOR.md)), agregados por hora local em `lib/activity.ts`.
 - Protótipos das telas futuras (Conectores como espelhos de tomada, Memória como caderno, Skills como painel perfurado, com trilhos por pasta de origem quando são muitas, Configurações com o interruptor da régua) ficam no vault de design, em `Criacao_de_Conteudo/Design/ConfigIT/2026-12-12-interior/`.
 

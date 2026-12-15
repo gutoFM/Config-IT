@@ -41,7 +41,7 @@ function Tip({ children }: { children: string }): JSX.Element {
   return (
     <span
       role="tooltip"
-      className="pointer-events-none absolute top-1/2 left-[52px] z-30 -translate-y-1/2 -rotate-2 whitespace-nowrap bg-surface-3 px-2 py-1.5 font-mono text-[11px] leading-none text-ink opacity-0 outline outline-1 outline-line-2 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+      className="pointer-events-none absolute top-1/2 left-[52px] z-30 -translate-y-1/2 -rotate-2 whitespace-nowrap bg-surface-3 px-2 py-1.5 font-mono text-[11px] leading-none text-ink scale-95 opacity-0 outline outline-1 outline-line-2 transition-[opacity,scale] duration-200 ease-(--ease-fluid) group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
     >
       {children}
     </span>
@@ -57,7 +57,7 @@ function Socket({ item, active, onChange }: { item: NavItem; active: boolean; on
       aria-current={active ? "page" : undefined}
       aria-disabled={!item.ready || undefined}
       onClick={() => item.ready && onChange(item.id)}
-      className={`group relative grid size-[38px] place-items-center rounded-full border transition-colors ${
+      className={`group relative grid size-[38px] place-items-center rounded-full border transition-[color,background-color,border-color,outline-color,outline-offset] duration-300 ease-(--ease-fluid) active:scale-95 ${
         active
           ? "border-ink/20 bg-surface-3 text-accent outline outline-[1.5px] outline-offset-[3px] outline-ink"
           : item.ready
@@ -67,7 +67,7 @@ function Socket({ item, active, onChange }: { item: NavItem; active: boolean; on
     >
       <NavIcon size={18} />
       {active ? (
-        <Tape className="pointer-events-none absolute top-1/2 left-[46px] z-20 -translate-y-1/2">{item.label}</Tape>
+        <Tape className="pointer-events-none absolute top-1/2 left-[46px] z-20 origin-left -translate-y-1/2 animate-tape">{item.label}</Tape>
       ) : (
         <Tip>{item.ready ? item.label : `${item.label}: em breve`}</Tip>
       )}
@@ -82,7 +82,7 @@ export default function Rail({ view, onChange, server, serverAddress }: Props): 
     <nav aria-label="Navegação" className="relative z-10 flex w-[84px] shrink-0 flex-col items-center pt-[var(--titlebar-h)] pb-[18px]">
       <div className="flex w-[54px] flex-col items-center gap-2.5 rounded-[27px] border-[1.5px] border-line-2 bg-surface pt-3 pb-3.5">
         <div className="group relative mb-1 grid h-[26px] w-8 place-items-center rounded-[7px] border border-line-2 bg-surface-2" tabIndex={0} aria-label={serverText}>
-          <i className={`h-[3px] w-3.5 rounded-sm ${SERVER_LIGHT[server]}`} />
+          <i className={`h-[3px] w-3.5 rounded-sm transition-colors duration-500 ${SERVER_LIGHT[server]}`} />
           <Tip>{serverText}</Tip>
         </div>
         {NAV.map((item) => (

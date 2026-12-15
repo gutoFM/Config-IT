@@ -41,7 +41,7 @@ export default function ContextMenu({ x, y, items, onClose }: Props): JSX.Elemen
     <div
       ref={ref}
       role="menu"
-      className="fixed z-50 min-w-[180px] rounded-control border border-line-2 bg-surface-2 p-1"
+      className="fixed z-50 min-w-[180px] origin-top-left animate-pop rounded-control border border-line-2 bg-surface-2 p-1"
       style={{ left: x, top: y }}
     >
       {items.map((item) => (
@@ -53,7 +53,7 @@ export default function ContextMenu({ x, y, items, onClose }: Props): JSX.Elemen
             onClose();
             item.onSelect();
           }}
-          className={`flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-1.5 text-left text-[13px] hover:bg-surface-3 focus-visible:bg-surface-3 ${
+          className={`flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-1.5 text-left text-[13px] transition-colors duration-150 hover:bg-surface-3 focus-visible:bg-surface-3 ${
             item.danger ? "text-danger" : "text-ink"
           }`}
         >
